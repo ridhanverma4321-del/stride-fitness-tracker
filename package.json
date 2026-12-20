@@ -1,0 +1,15 @@
+{
+  "name": "stride-fitness-tracker",
+  "version": "1.0.0",
+  "description": "Fitness tracker with a Node.js, Express and SQLite backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^4.21.0"
+  }
+}

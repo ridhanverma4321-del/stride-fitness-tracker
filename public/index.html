@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stride – Fitness Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0F4; --surface:#FFFFFF; --ink:#0E1B2C; --muted:#5B6B7F; --line:#D5DBE3;
+  --blue:#2A4BFF; --blue-soft:#DCE3FF; --gold:#FFB400; --red:#D8342B;
+  --display:'Archivo','Arial Narrow',Arial,sans-serif; --body:'Source Sans 3',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0B1320;--surface:#131E31;--ink:#EAF0F8;--muted:#93A3B8;--line:#26354D;--blue:#6C86FF;--blue-soft:#1C2A52;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body)}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+h1,h2{font-family:var(--display);margin:0;letter-spacing:-.01em}
+h1{font-size:2rem;font-weight:800}
+h2{font-size:1.15rem;font-weight:700;margin-bottom:14px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+header p{margin:0;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr);margin-bottom:16px}
+.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-12{grid-column:span 12}.span-6{grid-column:span 6}
+@media(max-width:760px){.span-7,.span-5,.span-6{grid-column:span 12}}
+/* hero: weekly lanes */
+.hero-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.big{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:4.6rem;line-height:.9}
+.hero-top small{color:var(--muted);font-size:1rem;padding-bottom:6px}
+.lanes{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:150px}
+.lane{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+.bar{width:100%;border-radius:4px 4px 0 0;background:var(--blue);min-height:3px;transition:height .35s}
+.bar.empty{background:var(--line)}
+.bar.today{background:var(--gold)}
+.lane span{font-size:.85rem;color:var(--muted)}
+.lane b{font-size:.8rem;font-weight:600}
+.progress{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:16px 0 6px}
+.progress i{display:block;height:100%;background:var(--blue);transition:width .35s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:14px;border:1px solid var(--line);border-radius:8px}
+.stat b{display:block;font:800 1.9rem/1 var(--display)}
+.stat span{color:var(--muted);font-size:.9rem}
+/* forms */
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+input,select,button{font:inherit}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 18px;font-weight:600;cursor:pointer}
+html[data-x] .btn{color:#000}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+.hint{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+/* history */
+ul{list-style:none;margin:0;padding:0}
+li.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+li.item:first-child{border-top:0}
+.tag{display:inline-block;background:var(--blue-soft);border-radius:5px;padding:1px 8px;font-weight:600;font-size:.85rem;margin-right:8px}
+.del{background:none;border:0;color:var(--red);cursor:pointer;font-weight:600;padding:6px}
+.empty-msg{color:var(--muted);margin:0}
+svg.chart{width:100%;height:150px;display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.tabs{display:flex;gap:8px;margin:-6px 0 18px}
+.tab{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.m{margin-bottom:12px}.m .top{display:flex;justify-content:space-between;font-weight:600}
+.m .progress{margin:5px 0 0}.m .over i{background:var(--red)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.split{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.split input{padding:8px 6px;font-size:.9rem}.split label{font-size:.8rem;color:var(--muted)}
+@media(max-width:760px){.split{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Stride</h1>
+    <p id="today-label"></p>
+  </header>
+  <nav class="tabs" aria-label="Sections"><button class="tab on" data-tab="dash">Dashboard</button><button class="tab" data-tab="diet">Diet</button><button class="tab" data-tab="gym">Gym</button></nav>
+  <div id="tab-dash">
+
+  <section class="grid">
+    <div class="card span-7" aria-labelledby="wk">
+      <h2 id="wk">This week</h2>
+      <div class="hero-top"><div class="big" id="wk-min">0</div><small>of <span id="goal-label">150</span> minutes</small></div>
+      <div class="lanes" id="lanes" role="img" aria-label="Minutes exercised per day this week"></div>
+      <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+      <p class="hint" id="prog-text"></p>
+    </div>
+    <div class="card span-5">
+      <h2>Log a workout</h2>
+      <form id="wform" autocomplete="off">
+        <div class="row">
+          <div><label for="type">Activity</label>
+            <select id="type"></select></div>
+          <div><label for="mins">Minutes</label>
+            <input id="mins" type="number" min="1" max="600" required placeholder="30"></div>
+        </div>
+        <div class="row">
+          <div><label for="date">Date</label><input id="date" type="date" required></div>
+          <div><label for="cal">Calories (optional)</label><input id="cal" type="number" min="0" placeholder="Auto-estimate"></div>
+        </div>
+        <button class="btn" type="submit">Add workout</button>
+        <p class="hint" id="form-msg" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card span-12">
+      <div class="stats">
+        <div class="stat"><b id="s-streak">0</b><span>day streak</span></div>
+        <div class="stat"><b id="s-count">0</b><span>workouts this week</span></div>
+        <div class="stat"><b id="s-cal">0</b><span>kcal this week</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card span-6">
+      <h2>Body weight</h2>
+      <form id="bform" class="row" style="align-items:end;margin-bottom:8px">
+        <div><label for="wt">Weight (kg)</label><input id="wt" type="number" step="0.1" min="20" max="300" required></div>
+        <button class="btn" type="submit">Save weight</button>
+      </form>
+      <svg class="chart" id="wchart" viewBox="0 0 400 150" preserveAspectRatio="none" role="img" aria-label="Weight over time"></svg>
+      <p class="hint" id="wt-note">No weight entries yet. Add one to start the chart.</p>
+    </div>
+    <div class="card span-6">
+      <h2>Goals and BMI</h2>
+      <div class="row">
+        <div><label for="goal">Weekly goal (min)</label><input id="goal" type="number" min="10" max="2000"></div>
+        <div><label for="height">Height (cm)</label><input id="height" type="number" min="100" max="250"></div>
+      </div>
+      <p id="bmi" class="hint" style="font-size:1rem;color:var(--ink)">Enter your height and log a weight to see BMI.</p>
+      <p class="hint">BMI is a rough screening number, not a diagnosis.</p>
+      <div class="actions">
+        <button class="btn ghost" id="exp-csv" type="button">Export CSV</button>
+        <button class="btn ghost" id="reset" type="button">Clear all data</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>History</h2>
+    <ul id="history"></ul>
+  </section>
+  </div>
+
+  <div id="tab-diet" hidden>
+    <section class="grid">
+      <div class="card span-7"><h2>Macros for the day</h2>
+        <label for="ddate">Date</label><input id="ddate" type="date" style="max-width:200px;margin-bottom:16px">
+        <div id="macros"></div></div>
+      <div class="card span-5"><h2>Add food</h2>
+        <form id="mform" autocomplete="off">
+          <div class="row"><div><label for="meal">Meal</label><select id="meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
+          <div><label for="fname">Food</label><input id="fname" required maxlength="60" placeholder="Paneer bhurji"></div></div>
+          <div class="three"><div><label for="fp">Protein (g)</label><input id="fp" type="number" min="0" step="0.1" required></div>
+          <div><label for="fc">Carbs (g)</label><input id="fc" type="number" min="0" step="0.1" required></div>
+          <div><label for="ff">Fat (g)</label><input id="ff" type="number" min="0" step="0.1" required></div></div>
+          <button class="btn" type="submit">Add food</button><p class="hint" id="mmsg" role="status">Calories are worked out from the macros.</p>
+        </form></div>
+    </section>
+    <section class="grid">
+      <div class="card span-6"><h2>Food log</h2><ul id="meals"></ul></div>
+      <div class="card span-6"><h2>Calculate my targets</h2>
+        <form id="cform">
+          <div class="row"><div><label for="age">Age</label><input id="age" type="number" min="14" max="90" required></div>
+          <div><label for="sex">Sex</label><select id="sex"><option value="m">Male</option><option value="f">Female</option></select></div></div>
+          <div class="row"><div><label for="act">Activity</label><select id="act"><option value="1.2">Little exercise</option><option value="1.375">1–3 days/week</option><option value="1.55" selected>3–5 days/week</option><option value="1.725">6–7 days/week</option></select></div>
+          <div><label for="aim">Goal</label><select id="aim"><option value="-400">Lose fat</option><option value="0" selected>Maintain</option><option value="300">Build muscle</option></select></div></div>
+          <button class="btn" type="submit">Calculate and save</button>
+          <p class="hint" id="cmsg" role="status">Uses your latest weight and your height from the Dashboard tab.</p>
+        </form></div>
+    </section>
+  </div>
+
+  <div id="tab-gym" hidden>
+    <section class="grid">
+      <div class="card span-12"><h2>Weekly split</h2>
+        <div class="split" id="split"></div>
+        <button class="btn" id="split-save" type="button">Save split</button>
+        <p class="hint" id="smsg" role="status">Name each day, for example Push, Pull, Legs or Rest.</p></div>
+    </section>
+    <section class="grid">
+      <div class="card span-7"><h2>Gym log</h2>
+        <div class="row"><div><label for="gdate">Date</label><input id="gdate" type="date"></div><div><label>Split for this day</label><p id="gsplit" style="margin:8px 0 0;font-weight:600">Not set</p></div></div>
+        <p class="hint" id="gtotal" style="margin:0 0 8px"></p>
+        <ul id="sets"></ul></div>
+      <div class="card span-5"><h2>Log a set</h2>
+        <form id="sform" autocomplete="off">
+          <label for="ex">Exercise</label><input id="ex" list="exlist" required maxlength="40" placeholder="Bench Press" style="margin-bottom:12px">
+          <datalist id="exlist"><option>Bench Press</option><option>Squat</option><option>Deadlift</option><option>Overhead Press</option><option>Barbell Row</option><option>Pull-up</option><option>Lat Pulldown</option><option>Bicep Curl</option><option>Triceps Pushdown</option><option>Leg Press</option></datalist>
+          <div class="row"><div><label for="reps">Reps</label><input id="reps" type="number" min="1" max="200" required></div>
+          <div><label for="kg">Weight (kg)</label><input id="kg" type="number" min="0" step="0.5" required></div></div>
+          <button class="btn" type="submit">Add set</button><p class="hint" id="gmsg" role="status"></p>
+        </form>
+        <h2 style="margin-top:22px">Personal records</h2><ul id="prs"></ul></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  var MET = {Running:9.8, Walking:3.5, Cycling:7.5, Strength:5, Yoga:2.5, Swimming:8, HIIT:8.5};
+  var DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var state = {workouts:[], weights:[], goal:150, height:''};
+
+  // Small wrapper around fetch: sends JSON, throws the server's error message on failure
+  function api(method, url, body){
+    return fetch(url, {method:method, headers:{'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined})
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){
+          if (!r.ok) throw new Error(d.error || 'Request failed');
+          return d;
+        });
+      });
+  }
+  function $(id){ return document.getElementById(id); }
+
+  function iso(d){ var m=d.getMonth()+1, day=d.getDate(); return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day; }
+  function parse(s){ var p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function weekStart(d){ var x=new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+  function latestWeight(){ return state.weights.length ? state.weights[state.weights.length-1].kg : 60; }
+
+  // setup
+  var typeSel = $('type');
+  Object.keys(MET).forEach(function(k){ var o=document.createElement('option'); o.textContent=k; typeSel.appendChild(o); });
+  $('date').value = iso(new Date());
+  $('today-label').textContent = new Date().toLocaleDateString(undefined,{weekday:'long', day:'numeric', month:'long'});
+
+  function weekData(){
+    var start = weekStart(new Date()), mins=[0,0,0,0,0,0,0], cal=0, count=0;
+    state.workouts.forEach(function(w){
+      var diff = Math.round((parse(w.date)-start)/86400000);
+      if (diff>=0 && diff<7){ mins[diff]+=w.mins; cal+=w.cal; count++; }
+    });
+    return {mins:mins, cal:cal, count:count};
+  }
+
+  function streak(){
+    var set = {}; state.workouts.forEach(function(w){ set[w.date]=1; });
+    var d = new Date(); if (!set[iso(d)]) d.setDate(d.getDate()-1);
+    var n=0; while(set[iso(d)]){ n++; d.setDate(d.getDate()-1); }
+    return n;
+  }
+
+  function renderWeek(){
+    var wd = weekData(), total = wd.mins.reduce(function(a,b){return a+b;},0);
+    var max = Math.max.apply(null, wd.mins.concat([30])), todayIdx = (new Date().getDay()+6)%7;
+    $('wk-min').textContent = total; $('goal-label').textContent = state.goal;
+    var lanes = $('lanes'); lanes.innerHTML='';
+    wd.mins.forEach(function(m,i){
+      var lane=document.createElement('div'); lane.className='lane';
+      var b=document.createElement('b'); b.textContent = m||'';
+      var bar=document.createElement('div'); bar.className='bar'+(m?'':' empty')+(i===todayIdx?' today':'');
+      bar.style.height = m ? Math.max(4, m/max*100)+'px' : '3px';
+      var s=document.createElement('span'); s.textContent=DAYS[i];
+      lane.appendChild(b); lane.appendChild(bar); lane.appendChild(s); lanes.appendChild(lane);
+    });
+    var pct = Math.min(100, Math.round(total/state.goal*100));
+    $('prog').style.width = pct+'%';
+    $('prog-text').textContent = total>=state.goal ? 'Goal reached this week.' : (state.goal-total)+' minutes to go for this week’s goal ('+pct+'%).';
+    $('s-streak').textContent = streak(); $('s-count').textContent = wd.count; $('s-cal').textContent = Math.round(wd.cal);
+  }
+
+  function renderHistory(){
+    var ul=$('history'); ul.innerHTML='';
+    if(!state.workouts.length){ var p=document.createElement('p'); p.className='empty-msg'; p.textContent='No workouts yet. Log your first one above.'; ul.appendChild(p); return; }
+    state.workouts.slice().sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:b.id-a.id); }).slice(0,40).forEach(function(w){
+      var li=document.createElement('li'); li.className='item';
+      var left=document.createElement('div');
+      var tag=document.createElement('span'); tag.className='tag'; tag.textContent=w.type;
+      left.appendChild(tag);
+      left.appendChild(document.createTextNode(w.mins+' min, '+Math.round(w.cal)+' kcal, '+parse(w.date).toLocaleDateString(undefined,{day:'numeric',month:'short'})));
+      var del=document.createElement('button'); del.className='del'; del.type='button'; del.textContent='Delete';
+      del.setAttribute('aria-label','Delete '+w.type+' workout');
+      del.onclick=function(){
+        api('DELETE','/api/workouts/'+w.id).then(function(){
+          state.workouts=state.workouts.filter(function(x){return x.id!==w.id;}); renderAll();
+        }).catch(function(err){ $('form-msg').textContent=err.message; });
+      };
+      li.appendChild(left); li.appendChild(del); ul.appendChild(li);
+    });
+  }
+
+  function renderWeight(){
+    var svg=$('wchart'), pts=state.weights.slice(-30); svg.innerHTML='';
+    if(!pts.length){ $('wt-note').textContent='No weight entries yet. Add one to start the chart.'; renderBMI(); return; }
+    var vals=pts.map(function(p){return p.kg;}), lo=Math.min.apply(null,vals)-1, hi=Math.max.apply(null,vals)+1;
+    var coords=pts.map(function(p,i){ var x = pts.length===1?200:10+i*380/(pts.length-1); var y=140-(p.kg-lo)/(hi-lo)*130; return [x,y]; });
+    var line=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+    line.setAttribute('points', coords.map(function(c){return c.join(',');}).join(' '));
+    line.setAttribute('fill','none'); line.setAttribute('stroke','#2A4BFF'); line.setAttribute('stroke-width','3'); line.setAttribute('vector-effect','non-scaling-stroke');
+    svg.appendChild(line);
+    var last=pts[pts.length-1];
+    $('wt-note').textContent='Latest: '+last.kg+' kg'+(pts.length>1?' ('+(last.kg-pts[0].kg>=0?'+':'')+(last.kg-pts[0].kg).toFixed(1)+' kg since '+parse(pts[0].date).toLocaleDateString(undefined,{day:'numeric',month:'short'})+')':'');
+    renderBMI();
+  }
+
+  function renderBMI(){
+    var h=+state.height; if(!h||!state.weights.length){ $('bmi').textContent='Enter your height and log a weight to see BMI.'; return; }
+    var bmi=latestWeight()/Math.pow(h/100,2);
+    var cat = bmi<18.5?'under the healthy range':bmi<25?'in the healthy range':bmi<30?'above the healthy range':'well above the healthy range';
+    $('bmi').textContent='BMI '+bmi.toFixed(1)+', '+cat+'.';
+  }
+
+  function renderAll(){ renderWeek(); renderHistory(); renderWeight(); }
+
+  function flash(msg){ $('form-msg').textContent = msg; }
+
+  $('wform').addEventListener('submit', function(e){
+    e.preventDefault();
+    var body = {type:typeSel.value, mins:+$('mins').value, date:$('date').value};
+    if ($('cal').value!=='') body.cal = +$('cal').value;
+    api('POST','/api/workouts',body).then(function(w){
+      state.workouts.push(w); $('mins').value=''; $('cal').value='';
+      flash(w.type+' added: '+w.mins+' min, '+Math.round(w.cal)+' kcal.'); renderAll();
+    }).catch(function(err){ flash(err.message); });
+  });
+
+  $('bform').addEventListener('submit', function(e){
+    e.preventDefault();
+    api('POST','/api/weights',{date:iso(new Date()), kg:+$('wt').value}).then(function(w){
+      state.weights = state.weights.filter(function(x){return x.date!==w.date;});
+      state.weights.push(w);
+      state.weights.sort(function(a,b){return a.date<b.date?-1:1;});
+      $('wt').value=''; renderWeight();
+    }).catch(function(err){ $('wt-note').textContent = err.message; });
+  });
+
+  $('goal').addEventListener('change', function(){
+    api('PUT','/api/settings',{goal:+this.value}).then(function(st){ state.goal=st.goal; renderWeek(); })
+      .catch(function(err){ flash(err.message); });
+  });
+  $('height').addEventListener('change', function(){
+    api('PUT','/api/settings',{height:this.value}).then(function(st){ state.height=st.height; renderBMI(); })
+      .catch(function(err){ $('bmi').textContent = err.message; });
+  });
+
+  $('exp-csv').addEventListener('click', function(){
+    var rows=['date,type,minutes,calories'].concat(state.workouts.map(function(w){return [w.date,w.type,w.mins,Math.round(w.cal)].join(',');}));
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})); a.download='stride-workouts.csv'; a.click();
+  });
+  $('reset').addEventListener('click', function(){
+    var btn=this;
+    if(btn.dataset.sure){
+      api('DELETE','/api/data').then(function(){
+        state={workouts:[],weights:[],goal:150,height:''};
+        $('goal').value=150; $('height').value=''; renderAll();
+      });
+      btn.textContent='Clear all data'; delete btn.dataset.sure;
+    } else { btn.dataset.sure='1'; btn.textContent='Click again to confirm'; }
+  });
+
+  api('GET','/api/state').then(function(st){
+    state=st; $('goal').value=state.goal; $('height').value=state.height; renderAll();
+  }).catch(function(){ flash('Could not reach the server. Start it with: npm start'); });
+})();
+</script>
+<script src="extra.js?v=2"></script>
+</body>
+</html>

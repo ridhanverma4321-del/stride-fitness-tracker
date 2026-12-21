@@ -1,4 +1,5 @@
 # Stride – Fitness Tracker
+**Live demo:** https://stride-fitness-tracker.onrender.com 
 
 A full-stack fitness tracker. Log workouts, track body weight, and watch progress toward a weekly activity goal.
 
